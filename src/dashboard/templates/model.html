@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Model{% endblock %}
+
+{% block content %}
+<div id="model-wrap">
+
+  <!-- Sol: Eğitim Formu -->
+  <div class="model-col model-col-form">
+
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        Eğitim Konfigürasyonu
+      </div>
+      <div class="s-card-body">
+
+        <!-- Coin seçimi -->
+        <div class="form-group">
+          <label class="s-label">Semboller</label>
+          <p class="s-hint">Hangi coinlerin verisiyle eğitilsin? Birden fazla seçilebilir.</p>
+          <div class="coin-input-row">
+            <input type="text" id="train-coin-input" class="s-input" placeholder="Örn: BTC, ETH, SOL" autocomplete="off" spellcheck="false">
+            <button class="s-btn-icon" id="train-coin-add" title="Ekle">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <div class="coin-chips" id="train-coin-chips"></div>
+          <div class="watchlist-shortcut">
+            <button class="s-btn s-btn-secondary s-btn-xs" id="load-watchlist-btn">Ayarlardan yükle</button>
+          </div>
+        </div>
+
+        <!-- Timeframe -->
+        <div class="form-group">
+          <label class="s-label">Timeframe</label>
+          <div class="tf-multi-grid" id="train-tf-grid">
+            {% for tf in TIMEFRAMES %}
+            <button class="tf-multi-btn" data-tf="{{ tf }}">{{ tf }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Model tipi -->
+        <div class="form-group">
+          <label class="s-label">Model Tipi</label>
+          <div class="model-type-row">
+            <label class="model-type-card" id="type-general">
+              <input type="radio" name="model_type" value="general" checked>
+              <div class="mtc-inner">
+                <span class="mtc-title">Genel Model</span>
+                <span class="mtc-desc">Tüm sembollerden öğrenir, evrensel strateji</span>
+              </div>
+            </label>
+            <label class="model-type-card" id="type-per-coin">
+              <input type="radio" name="model_type" value="per_coin">
+              <div class="mtc-inner">
+                <span class="mtc-title">Coin-Spesifik</span>
+                <span class="mtc-desc">Her coin için ayrı model, özelleştirilmiş strateji</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Feature'lar -->
+        <div class="form-group">
+          <label class="s-label">Feature'lar</label>
+          <p class="s-hint">
+            Teknik indikatörler (EMA, RSI, MACD, Bollinger, ATR, OBV…) her zaman dahildir.
+            Aşağıdaki ek feature'lar collector servisi üzerinden beslenir.
+          </p>
+          <div class="feature-grid">
+            <label class="feature-chip-label">
+              <input type="checkbox" value="large_trade">
+              <span>Large Trade</span>
+            </label>
+            <label class="feature-chip-label">
+              <input type="checkbox" value="cvd">
+              <span>CVD</span>
+            </label>
+            <label class="feature-chip-label">
+              <input type="checkbox" value="ob_imbalance">
+              <span>OB Imbalance</span>
+            </label>
+            <label class="feature-chip-label feature-disabled" title="Futures piyasasında kullanılabilir">
+              <input type="checkbox" value="funding_rate" disabled>
+              <span>Funding Rate</span>
+              <span class="feature-soon">futures</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tarih aralığı -->
+        <div class="form-group">
+          <label class="s-label">Tarih Aralığı <span class="s-label-dim">(boş = tüm veri)</span></label>
+          <div class="date-range-row">
+            <input type="date" id="train-start-date" class="s-input s-input-sm" placeholder="Başlangıç">
+            <span class="s-label-dim">→</span>
+            <input type="date" id="train-end-date" class="s-input s-input-sm" placeholder="Bitiş">
+          </div>
+          <div class="date-presets">
+            <button class="ts-preset" data-months="1">Son 1 ay</button>
+            <button class="ts-preset" data-months="3">Son 3 ay</button>
+            <button class="ts-preset" data-months="6">Son 6 ay</button>
+            <button class="ts-preset" data-months="12">Son 1 yıl</button>
+            <button class="ts-preset" data-months="0">Temizle</button>
+          </div>
+        </div>
+
+        <!-- Devam eğitimi -->
+        <div class="form-group">
+          <label class="s-toggle-row">
+            <input type="checkbox" id="train-continue">
+            <span class="s-toggle-label">Mevcut modele devam et</span>
+          </label>
+          <p class="s-hint" style="margin-top:4px">İşaretliyse kayıtlı model ağırlıkları korunur, yeni veriyle öğrenmeye devam eder.</p>
+        </div>
+
+        <!-- Adım sayısı -->
+        <div class="form-group">
+          <label class="s-label">Eğitim Adımı (timesteps)</label>
+          <p class="s-hint">Veri seti küçükse az adım yeterli — fazlası aynı veriyi tekrar görüp modeli bozar (overfit). Kural: <strong>1d/1w → 50–100K · 1h/4h → 100–300K · 5m/15m → 300–700K · 1m → 700K–1M</strong></p>
+          <div class="timestep-presets">
+            <button class="ts-preset active" data-val="0">Otomatik</button>
+            <button class="ts-preset" data-val="100000">100K</button>
+            <button class="ts-preset" data-val="200000">200K</button>
+            <button class="ts-preset" data-val="500000">500K</button>
+            <button class="ts-preset" data-val="1000000">1M</button>
+          </div>
+          <div class="s-input-suffix" style="margin-top:6px">
+            <input type="number" id="timesteps-input" class="s-input s-input-sm" style="width:110px" value="2000000" min="50000" step="10000">
+            <span class="s-suffix">adım</span>
+          </div>
+        </div>
+
+        <!-- Eğitim başlat -->
+        <div class="train-action-row">
+          <button class="s-btn s-btn-primary s-btn-lg" id="train-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Eğitimi Başlat
+          </button>
+          <button class="s-btn s-btn-secondary" id="stop-btn" style="display:none">
+            <svg viewBox="0 0 24 24" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            Durdur
+          </button>
+          <span class="s-status-msg" id="train-status-msg"></span>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Orta: Canlı İlerleme -->
+  <div class="model-col model-col-progress">
+
+    <section class="s-card" style="height:100%">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Eğitim Durumu
+        <span class="train-state-badge" id="train-badge">—</span>
+      </div>
+      <div class="s-card-body" style="height:calc(100% - 36px); overflow:hidden; padding:0; gap:0">
+
+        <!-- Metrikler -->
+        <div class="train-metrics" id="train-metrics">
+          <div class="tm-item">
+            <span class="tm-label">Adım</span>
+            <span class="tm-val" id="tm-steps">—</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-label">İlerleme</span>
+            <span class="tm-val" id="tm-pct">—</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-label">Son Ödül</span>
+            <span class="tm-val" id="tm-reward">—</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-label">Checkpoint</span>
+            <span class="tm-val" id="tm-checkpoint">—</span>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="train-progress-wrap">
+          <div class="train-progress-bg">
+            <div class="train-progress-fill" id="train-progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Log terminal -->
+        <div class="train-terminal" id="train-terminal">
+          <div class="log-line"><span class="log-level info">INFO</span><span class="log-msg">Eğitim bekleniyor…</span></div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Sağ: Sonuçlar -->
+  <div class="model-col model-col-results">
+
+    <!-- Mevcut model durumu -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Aktif Eğitim
+      </div>
+      <div class="s-card-body" id="model-status-body">
+        <div class="kv-row"><span class="kv-k">Durum</span><span class="kv-v" id="ms-status">—</span></div>
+        <div class="kv-row"><span class="kv-k">Toplam Adım</span><span class="kv-v" id="ms-steps">—</span></div>
+      </div>
+    </section>
+
+    <!-- Model listesi -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>
+        Modeller
+        <button class="s-btn-icon" id="ml-refresh" title="Yenile" style="margin-left:auto">
+          <svg viewBox="0 0 24 24" width="13" height="13"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
+      <div class="s-card-body" style="padding:0">
+        <div id="model-list-wrap">
+          <div class="ml-empty">Henüz model yok</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Backtest -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Backtest
+      </div>
+      <div class="s-card-body">
+        <div class="s-field-row">
+          <label class="s-label">Sembol</label>
+          <select id="bt-symbol" class="s-input s-input-sm">
+            <option>BTC/USDT</option>
+            <option>ETH/USDT</option>
+            <option>SOL/USDT</option>
+          </select>
+        </div>
+        <button class="s-btn s-btn-secondary" id="bt-run-btn" style="margin-top:4px">
+          <svg viewBox="0 0 24 24" width="12" height="12"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Backtest Çalıştır
+        </button>
+        <span class="s-status-msg" id="bt-status"></span>
+
+        <div class="bt-results" id="bt-results" style="display:none">
+          <div class="s-divider"></div>
+          <div class="kv-row"><span class="kv-k">Win Rate</span><span class="kv-v" id="bt-winrate">—</span></div>
+          <div class="kv-row"><span class="kv-k">Profit Factor</span><span class="kv-v" id="bt-pf">—</span></div>
+          <div class="kv-row"><span class="kv-k">Toplam PnL</span><span class="kv-v" id="bt-pnl">—</span></div>
+          <div class="kv-row"><span class="kv-k">Max Drawdown</span><span class="kv-v" id="bt-dd">—</span></div>
+          <div class="kv-row"><span class="kv-k">İşlem Sayısı</span><span class="kv-v" id="bt-trades">—</span></div>
+          <div class="kv-row"><span class="kv-k">Sharpe</span><span class="kv-v" id="bt-sharpe">—</span></div>
+          <div class="s-divider"></div>
+          <div class="confidence-badge-wrap">
+            <span class="kv-k">Güven Skoru</span>
+            <div class="confidence-badge" id="bt-confidence-badge">
+              <span id="bt-confidence-val">—</span>
+              <span id="bt-confidence-verdict"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/model.js?t={{ t }}"></script>
+{% endblock %}

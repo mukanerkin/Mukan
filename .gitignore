@@ -1,0 +1,35 @@
+# Environment
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Data (geçmiş veri local kalır, repoya girmez)
+data/raw/
+data/processed/
+data/models/*.pt
+data/models/*.pkl
+
+# Logs
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+config/secrets.yaml
+*.key
+
+# Claude Code memory (local kalır)
+.claude/

@@ -1,0 +1,63 @@
+mukan:
+  version: "0.1.0"
+  name: "Mukan Trading AI"
+
+exchange:
+  name: binance
+  spot: true
+  futures_usdm: false   # ileriye dönük
+  futures_coinm: false  # ileriye dönük
+  rate_limit: true
+
+timeframes:
+  - "1m"
+  - "5m"
+  - "15m"
+  - "1h"
+  - "4h"
+  - "1d"
+  - "1w"
+  - "1M"
+
+# Eğitim için öncelikli timeframe'ler (feature engineering'de ağırlık)
+primary_timeframe: "1h"
+trend_timeframes: ["4h", "1d", "1w", "1M"]
+entry_timeframes: ["1m", "5m", "15m"]
+
+watchlist:
+  # Başlangıç evrensi — canlı modda tüm USDT çiftlerine genişler
+  default:
+    - BTC/USDT
+    - ETH/USDT
+    - BNB/USDT
+    - SOL/USDT
+    - XRP/USDT
+
+data:
+  history_days: 1825       # 5 yıl geçmiş veri
+  update_interval_sec: 60  # 1 dakikada bir güncelle
+  db_schema: market_data
+
+training:
+  episodes: 10000
+  batch_size: 256
+  learning_rate: 0.0003
+  gamma: 0.99              # gelecek ödül iskonto faktörü
+  clip_range: 0.2          # PPO clip
+  n_steps: 2048
+  validation_split: 0.2
+  save_interval: 500       # her 500 episodda model kaydet
+
+risk:
+  max_portfolio_risk_pct: 0.02    # portföyün max %2'si tek işlemde
+  max_single_position_pct: 0.05   # tek coinde max %5 pozisyon
+  max_open_positions: 10
+  max_daily_drawdown_pct: 0.05    # günlük max %5 zarar → dur
+  max_total_drawdown_pct: 0.15    # toplam max %15 zarar → acil dur
+  min_risk_reward: 2.0            # minimum 1:2 risk/ödül oranı
+
+monitoring:
+  telegram_enabled: true
+  dashboard_port: 8080
+  metrics_port: 9090
+  log_level: INFO

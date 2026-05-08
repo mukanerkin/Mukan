@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mukan — Giriş</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: var(--bg);
+    }
+    .login-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 3px;
+    }
+    .logo-mu  { color: var(--text); }
+    .logo-kan { color: var(--accent); }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px 40px;
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 13px;
+      width: 100%;
+      box-sizing: border-box;
+      transition: border-color .15s;
+    }
+    .card input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .login-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity .15s;
+    }
+    .login-btn:hover { opacity: .85; }
+    .login-error {
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.3);
+      border-radius: 6px;
+      color: var(--red);
+      font-size: 12px;
+      padding: 8px 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="brand">
+      <h1><span class="logo-mu">MU</span><span class="logo-kan">KAN</span></h1>
+      <span class="brand-sub">Trading AI — Dashboard</span>
+    </div>
+
+    <form class="card" method="post" action="/login">
+      {% if error %}
+      <div class="login-error">{{ error }}</div>
+      {% endif %}
+      <input
+        type="password"
+        name="password"
+        placeholder="Şifre"
+        autofocus
+        autocomplete="current-password"
+      >
+      <button class="login-btn" type="submit">Giriş</button>
+    </form>
+  </div>
+</body>
+</html>

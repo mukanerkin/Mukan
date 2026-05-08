@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Veri{% endblock %}
+
+{% block content %}
+<div id="data-wrap">
+
+  <!-- Sol: Kontroller -->
+  <div class="data-sidebar">
+
+    <!-- Özet kartları -->
+    <div class="data-stat-row">
+      <div class="data-stat">
+        <span class="data-stat-val" id="ds-symbols">—</span>
+        <span class="data-stat-lbl">Sembol</span>
+      </div>
+      <div class="data-stat">
+        <span class="data-stat-val" id="ds-files">—</span>
+        <span class="data-stat-lbl">CSV Dosya</span>
+      </div>
+      <div class="data-stat">
+        <span class="data-stat-val" id="ds-rows">—</span>
+        <span class="data-stat-lbl">Toplam Mum</span>
+      </div>
+    </div>
+
+    <!-- Backfill formu -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.48"/></svg>
+        Veri Çek (Backfill)
+      </div>
+      <div class="s-card-body">
+        <p class="s-hint">Belirtilen semboller için geçmiş mum verisi çekilir. Boş bırakılırsa tüm USDT spot pariyeleri çekilir.</p>
+
+        <div class="form-group">
+          <label class="s-label">Semboller <span class="s-label-dim">(boş = hepsi)</span></label>
+          <div class="bf-sym-row">
+            <input type="text" id="bf-sym-search" class="s-input" placeholder="Ara… (BTC, ETH…)" autocomplete="off" spellcheck="false" style="flex:1">
+            <button class="s-btn-icon" id="bf-sym-add" title="Ekle (veya çift tıkla)">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+          <select id="bf-sym-select" class="s-select bf-sym-list" size="6">
+            <option value="">Yükleniyor…</option>
+          </select>
+          <div class="coin-chips" id="bf-coin-chips"></div>
+          <div class="bf-sym-btns">
+            <button class="s-btn s-btn-secondary s-btn-xs" id="bf-load-watchlist">Watchlist'ten yükle</button>
+            <button class="s-btn s-btn-secondary s-btn-xs" id="bf-load-all">Tümünü ekle</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="s-label">Timeframe'ler <span class="s-label-dim">(boş = hepsi)</span></label>
+          <div class="tf-multi-grid" id="bf-tf-grid">
+            {% for tf in TIMEFRAMES %}
+            <button class="tf-multi-btn" data-tf="{{ tf }}">{{ tf }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="train-action-row">
+          <button class="s-btn s-btn-primary" id="bf-start-btn">
+            <svg viewBox="0 0 24 24" width="12" height="12"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.48"/></svg>
+            Başlat
+          </button>
+          <button class="s-btn s-btn-danger" id="bf-stop-btn" style="display:none">
+            <svg viewBox="0 0 24 24" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            Durdur
+          </button>
+          <span class="s-status-msg" id="bf-status-msg"></span>
+        </div>
+
+        <!-- Backfill log -->
+        <div class="bf-log-wrap" id="bf-log-wrap" style="display:none">
+          <div class="s-divider" style="margin:8px 0"></div>
+          <div class="train-terminal" id="bf-terminal" style="max-height:160px"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Sağ: Sembol tablosu -->
+  <div class="data-main">
+
+    <!-- Filtre bar -->
+    <div class="data-filter-bar">
+      <input type="text" id="sym-search" class="s-input" placeholder="Sembol ara…" style="width:200px">
+      <div class="tf-multi-grid" id="filter-tf-grid" style="flex-wrap:nowrap">
+        <button class="tf-multi-btn active" data-tf="all">Tümü</button>
+        {% for tf in TIMEFRAMES %}
+        <button class="tf-multi-btn" data-tf="{{ tf }}">{{ tf }}</button>
+        {% endfor %}
+      </div>
+      <div class="data-filter-right">
+        <button class="s-btn s-btn-secondary s-btn-xs" id="refresh-btn">
+          <svg viewBox="0 0 24 24" width="11" height="11"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.48"/></svg>
+          Yenile
+        </button>
+        <span class="s-label-dim" id="last-refresh">—</span>
+      </div>
+    </div>
+
+    <!-- Tablo -->
+    <div class="data-table-wrap">
+      <table class="data-table" id="data-table">
+        <thead>
+          <tr>
+            <th>Sembol</th>
+            {% for tf in TIMEFRAMES %}<th>{{ tf }}</th>{% endfor %}
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="data-tbody">
+          <tr><td colspan="{{ TIMEFRAMES|length + 2 }}" class="empty-row">Yükleniyor…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/data.js?t={{ t }}"></script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── COIN BAR ─────────────────────────────────────────────────────────────── -->
+<div id="coin-bar">
+  <div class="cb-left">
+    <select id="cb-symbol" class="cb-select">
+      <option value="BTC/USDT">BTC/USDT</option>
+    </select>
+    <span class="cb-sep"></span>
+    <span id="cb-price" class="cb-price">—</span>
+    <span id="cb-change" class="cb-change">—</span>
+  </div>
+  <div class="cb-ohlcv">
+    <div class="cb-stat"><span class="cb-lbl">Açılış</span><span class="cb-val" id="cb-open">—</span></div>
+    <div class="cb-stat"><span class="cb-lbl">Yüksek</span><span class="cb-val c-green" id="cb-high">—</span></div>
+    <div class="cb-stat"><span class="cb-lbl">Düşük</span><span class="cb-val c-red" id="cb-low">—</span></div>
+    <div class="cb-stat"><span class="cb-lbl">Kapanış</span><span class="cb-val" id="cb-close">—</span></div>
+    <div class="cb-stat"><span class="cb-lbl">24s Hacim</span><span class="cb-val" id="cb-vol">—</span></div>
+    <div class="cb-stat"><span class="cb-lbl">24s Yüksek</span><span class="cb-val c-green" id="cb-h24">—</span></div>
+    <div class="cb-stat"><span class="cb-lbl">24s Düşük</span><span class="cb-val c-red" id="cb-l24">—</span></div>
+  </div>
+  <div class="cb-right">
+    <select id="cb-tf" class="cb-tf-select">
+      {% for tf in TIMEFRAMES %}
+      <option value="{{ tf }}"{% if tf == '1h' %} selected{% endif %}>{{ tf }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<!-- ── 3 SÜTUN LAYOUT ─────────────────────────────────────────────────────── -->
+<div id="layout">
+
+  <!-- SOL: Açık Pozisyonlar + İşlem Geçmişi ─────────────────────────────── -->
+  <div id="left-pane" class="pane">
+
+    <!-- Açık Pozisyonlar -->
+    <div class="pane-half" id="pane-open">
+      <div class="pane-hdr">
+        <span>Açık Pozisyonlar</span>
+        <span class="hdr-badge" id="open-count">0</span>
+      </div>
+      <div class="pane-scroll">
+        <table class="pos-table">
+          <thead>
+            <tr>
+              <th>Sembol</th>
+              <th>Giriş</th>
+              <th>PnL</th>
+              <th>Güven</th>
+              <th>Zaman</th>
+            </tr>
+          </thead>
+          <tbody id="open-body">
+            <tr><td colspan="5" class="empty-row">Açık pozisyon yok</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- İşlem Geçmişi -->
+    <div class="pane-half" id="pane-trades">
+      <div class="pane-hdr">
+        <span>İşlem Geçmişi</span>
+        <div class="hdr-filters">
+          <select class="mini-select" id="trade-filter-mode">
+            <option value="">Tümü</option>
+            <option value="live">Live</option>
+            <option value="ghost">Ghost</option>
+          </select>
+          <select class="mini-select" id="trade-filter-side">
+            <option value="">Al/Sat</option>
+            <option value="buy">Al</option>
+            <option value="sell">Sat</option>
+          </select>
+        </div>
+      </div>
+      <div class="pane-scroll">
+        <table class="pos-table">
+          <thead>
+            <tr>
+              <th>Sembol</th>
+              <th>Yön</th>
+              <th>Giriş</th>
+              <th>Çıkış</th>
+              <th>PnL</th>
+              <th>Neden</th>
+              <th>Zaman</th>
+            </tr>
+          </thead>
+          <tbody id="trades-body">
+            <tr><td colspan="7" class="empty-row">Henüz işlem yok</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pane-pagination" id="trades-pagination"></div>
+    </div>
+
+  </div>
+
+  <!-- ORTA: Grafik + Log ─────────────────────────────────────────────────── -->
+  <div id="center-pane">
+
+    <!-- Grafik -->
+    <div id="chart-wrap">
+      <div id="chart-container"></div>
+      <canvas id="whale-canvas"></canvas>
+    </div>
+
+    <!-- Log terminal -->
+    <div id="log-section">
+      <div class="pane-hdr">
+        <span>Canlı Log</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="log-dot" id="log-dot"></span>
+          <span class="sb-muted" id="log-status" style="font-size:10px">—</span>
+          <button class="micro-btn" id="btn-clear-log">Temizle</button>
+        </div>
+      </div>
+      <div id="log-terminal"></div>
+    </div>
+
+  </div>
+
+  <!-- SAĞ: İstatistikler ─────────────────────────────────────────────────── -->
+  <div id="right-pane" class="pane">
+
+    <!-- Backfill durumu -->
+    <div class="rpane-section" id="rp-backfill">
+      <div class="pane-hdr">Veri Durumu</div>
+      <div class="rp-body">
+        <div class="kv-row">
+          <span class="kv-k">Mum</span>
+          <span class="kv-v" id="rp-candles">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Sembol</span>
+          <span class="kv-v" id="rp-symbols">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Backfill</span>
+          <span class="kv-v" id="rp-bf-pct">—</span>
+        </div>
+        <div class="progress-track" style="margin-top:6px">
+          <div class="progress-fill" id="rp-bf-fill"></div>
+        </div>
+        <div class="kv-muted" id="rp-bf-last" style="margin-top:4px"></div>
+      </div>
+    </div>
+
+    <!-- Model durumu -->
+    <div class="rpane-section" id="rp-model">
+      <div class="pane-hdr">Model</div>
+      <div class="rp-body">
+        <div class="kv-row">
+          <span class="kv-k">Durum</span>
+          <span class="kv-v" id="rp-model-status">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Adım</span>
+          <span class="kv-v" id="rp-model-steps">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PnL istatistikleri -->
+    <div class="rpane-section" id="rp-pnl">
+      <div class="pane-hdr">PnL İstatistikleri</div>
+      <div class="rp-body">
+        <div class="kv-row">
+          <span class="kv-k">Toplam İşlem</span>
+          <span class="kv-v" id="rp-total">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Kazanma Oranı</span>
+          <span class="kv-v" id="rp-winrate">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Net PnL</span>
+          <span class="kv-v" id="rp-total-pnl">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Ort. Kazanç</span>
+          <span class="kv-v c-green" id="rp-avg-win">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Ort. Kayıp</span>
+          <span class="kv-v c-red" id="rp-avg-loss">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">En İyi</span>
+          <span class="kv-v c-green" id="rp-best">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">En Kötü</span>
+          <span class="kv-v c-red" id="rp-worst">—</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Kâr Faktörü</span>
+          <span class="kv-v" id="rp-pf">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acil durdur -->
+    <div class="rpane-section" id="rp-danger">
+      <div class="rp-body">
+        <button class="btn-danger-full" id="btn-emergency-stop">⚠ Acil Durdur</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/dashboard.js?t={{ t }}"></script>
+{% endblock %}

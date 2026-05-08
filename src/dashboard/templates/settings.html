@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Ayarlar{% endblock %}
+
+{% block content %}
+<div id="settings-wrap">
+
+  <div class="settings-col">
+
+    <!-- İzlenen Coinler -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        İzlenen Coinler
+      </div>
+      <div class="s-card-body">
+        <p class="s-hint">Live modda hangi coinler takip edilsin? Bot yalnızca bu semboller üzerinde pozisyon açar.</p>
+        <div class="coin-input-row">
+          <input type="text" id="coin-input" class="s-input" placeholder="Örn: BTC, ETH, SOL" autocomplete="off" spellcheck="false">
+          <button class="s-btn-icon" id="coin-add-btn" title="Ekle">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="coin-chips" id="coin-chips"></div>
+      </div>
+    </section>
+
+    <!-- Güven Skoru Eşiği -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Güven Skoru Eşiği
+      </div>
+      <div class="s-card-body">
+        <p class="s-hint">Model paper trade'den live'a geçebilmek için bu eşiği aşmalıdır. (0 – 1.0)</p>
+        <div class="s-field-row">
+          <label class="s-label">Min. Güven Skoru</label>
+          <div class="s-input-suffix">
+            <input type="number" id="conf-threshold" class="s-input s-input-sm" min="0" max="1" step="0.01" value="0.65">
+            <span class="s-suffix">/ 1.0</span>
+          </div>
+        </div>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-bar-bg">
+            <div class="confidence-bar-fill" id="conf-bar"></div>
+            <div class="confidence-bar-marker" id="conf-marker"></div>
+          </div>
+          <div class="confidence-bar-labels">
+            <span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1.0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Risk Parametreleri -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Risk Parametreleri
+      </div>
+      <div class="s-card-body">
+        <div class="s-field-row">
+          <label class="s-label">Pozisyon başına portföy %</label>
+          <div class="s-input-suffix">
+            <input type="number" id="pos-pct" class="s-input s-input-sm" min="0.5" max="100" step="0.5" value="5">
+            <span class="s-suffix">%</span>
+          </div>
+        </div>
+        <div class="s-field-row">
+          <label class="s-label">Max açık pozisyon</label>
+          <div class="s-input-suffix">
+            <input type="number" id="max-positions" class="s-input s-input-sm" min="1" max="50" step="1" value="5">
+            <span class="s-suffix">adet</span>
+          </div>
+        </div>
+        <div class="s-field-row">
+          <label class="s-label">Max drawdown limiti</label>
+          <div class="s-input-suffix">
+            <input type="number" id="max-drawdown" class="s-input s-input-sm" min="1" max="99" step="1" value="15">
+            <span class="s-suffix">%</span>
+          </div>
+        </div>
+        <div class="s-divider"></div>
+        <div class="s-field-row">
+          <label class="s-label">Varsayılan Stop Loss</label>
+          <div class="s-input-suffix">
+            <input type="number" id="default-sl" class="s-input s-input-sm" min="0.1" max="50" step="0.1" value="2">
+            <span class="s-suffix">%</span>
+          </div>
+        </div>
+        <div class="s-field-row">
+          <label class="s-label">Varsayılan Take Profit</label>
+          <div class="s-input-suffix">
+            <input type="number" id="default-tp" class="s-input s-input-sm" min="0.1" max="100" step="0.1" value="4">
+            <span class="s-suffix">%</span>
+          </div>
+        </div>
+        <div class="rr-display" id="rr-display">R:R — : 1</div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="settings-col">
+
+    <!-- Timeframe Tercihleri -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Timeframe Tercihleri
+      </div>
+      <div class="s-card-body">
+        <p class="s-hint">Bot hangi timeframe'lerde sinyal arasın? Dashboard varsayılan TF:</p>
+        <div class="tf-multi-grid" id="tf-grid">
+          {% for tf in TIMEFRAMES %}
+          <button class="tf-multi-btn" data-tf="{{ tf }}">{{ tf }}</button>
+          {% endfor %}
+        </div>
+        <div class="s-divider"></div>
+        <div class="s-field-row">
+          <label class="s-label">Dashboard varsayılan TF</label>
+          <select id="default-tf" class="s-input s-input-sm">
+            {% for tf in TIMEFRAMES %}
+            <option value="{{ tf }}">{{ tf }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Telegram Bildirimleri -->
+    <section class="s-card">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Telegram Bildirimleri
+      </div>
+      <div class="s-card-body">
+        <div class="s-field-row">
+          <label class="s-label">Bildirimler</label>
+          <label class="s-toggle">
+            <input type="checkbox" id="tg-enabled">
+            <span class="s-toggle-track"><span class="s-toggle-thumb"></span></span>
+          </label>
+        </div>
+        <div class="s-hint" style="margin-top:6px">Bot token ve chat ID <code>.env</code> dosyasından okunur.</div>
+        <button class="s-btn s-btn-secondary" id="tg-test-btn" style="margin-top:10px">
+          <svg viewBox="0 0 24 24" width="12" height="12"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Test Mesajı Gönder
+        </button>
+        <span class="s-status-msg" id="tg-status"></span>
+      </div>
+    </section>
+
+    <!-- Acil Durdurma -->
+    <section class="s-card s-card-danger">
+      <div class="s-card-hdr">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Acil Durdurma
+      </div>
+      <div class="s-card-body">
+        <p class="s-hint">Botu derhal durdurur, modu <strong>idle</strong>'a çeker. Açık pozisyonlar kapatılmaz.</p>
+        <button class="s-btn s-btn-danger" id="emergency-btn">
+          <svg viewBox="0 0 24 24" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+          Acil Durdur
+        </button>
+        <span class="s-status-msg" id="emergency-status"></span>
+      </div>
+    </section>
+
+    <!-- Kaydet -->
+    <div class="s-save-row">
+      <span class="s-status-msg" id="save-status"></span>
+      <button class="s-btn s-btn-primary" id="save-btn">Kaydet</button>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/settings.js?t={{ t }}"></script>
+{% endblock %}

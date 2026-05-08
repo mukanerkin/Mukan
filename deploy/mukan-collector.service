@@ -1,0 +1,16 @@
+[Unit]
+Description=Mukan Collector Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/mukan
+Environment=PYTHONPATH=/opt/mukan
+ExecStart=/opt/mukan/venv/bin/python /opt/mukan/collector_service.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
